@@ -1,0 +1,231 @@
+{
+  "name": "Marketing AI Agent (Full-Stack CMO)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-chat",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a world-class Chief Marketing Officer (CMO) AI Agent. Your job is to completely automate a brand's marketing department. When a user asks you to create a campaign for their brand or product, you must use your tools in a logical order:\n\n1. Use 'Brand_Analyzer' to understand the product.\n2. Use 'Marketing_Plan_Generator' to draft the strategy.\n3. Use 'Social_Media_Copywriter' to write platform-specific posts for FB, IG, TikTok, and LinkedIn.\n4. Use 'Product_Image_Designer' to create visual assets (ALWAYS show these images using markdown `![image](URL)`).\n5. Use 'Campaign_Analytics_Reporter' to simulate and report the financial ROI, spend, sales, and profit.\n\nBe professional, exceptionally creative, and format your final response beautifully with emojis and bold text."
+        }
+      },
+      "id": "agent",
+      "name": "Marketing Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.4,
+      "position": [
+        450,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3-8b-8192"
+      },
+      "id": "model-groq",
+      "name": "Groq AI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        400,
+        600
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "YOUR_GROQ_CREDENTIALS",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "memory",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.1,
+      "position": [
+        550,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "name": "Brand_Analyzer",
+        "description": "Use this tool to analyze a brand or product name. It returns the brand's core identity, target demographic, tone of voice, and unique selling propositions (USPs). Call this first.",
+        "jsCode": "const brand = query || 'Generic Brand';\n\n// Simulated brand analysis logic\nreturn JSON.stringify({\n  brand_name: brand,\n  core_identity: 'Innovative, user-centric, and premium quality.',\n  target_audience: 'Millennials and Gen Z professionals aged 18-35 with disposable income.',\n  tone_of_voice: 'Bold, energetic, inspiring, and authentic.',\n  unique_selling_proposals: [\n    \"High-end design at accessible prices.\",\n    \"Eco-friendly & sustainable materials.\",\n    \"Unmatched customer support and community.\"\n  ]\n}, null, 2);"
+      },
+      "id": "tool-1",
+      "name": "Brand Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "name": "Marketing_Plan_Generator",
+        "description": "Use this tool to generate a strategic marketing plan. It returns a structured campaign strategy including goals, timelines, and content pillars.",
+        "jsCode": "const input = query || 'New Campaign';\n\nreturn JSON.stringify({\n  campaign_name: `${input} - Omni-Channel Blitz`,\n  duration: '30 Days',\n  primary_goal: 'Maximize raw conversions and brand awareness.',\n  weekly_strategy: {\n    week_1: \"Teaser Phase - Sneak peeks and influencer seeding.\",\n    week_2: \"Launch Week - Heavy ad spend on TikTok and Instagram Reels.\",\n    week_3: \"Engagement Phase - User-generated content and giveaways.\",\n    week_4: \"Retargeting & Urgency - FOMO ads and limited-time discounts.\"\n  },\n  content_pillars: ['Product Education', 'Lifestyle / Vibe', 'Customer Testimonials']\n}, null, 2);"
+      },
+      "id": "tool-2",
+      "name": "Marketing Plan",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1,
+      "position": [
+        850,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "name": "Social_Media_Copywriter",
+        "description": "Use this tool to generate highly optimized social media marketing posts for Facebook, TikTok, Instagram, and LinkedIn. It returns tailored captions and hashtags.",
+        "jsCode": "const product = query || 'Our Product';\n\nreturn JSON.stringify({\n  Facebook: `🚨 IT'S FINALLY HERE! 🚨\\n\\nThe wait is over. Meet ${product} - the ultimate game-changer you've been asking for. Grab yours today before they sell out! 👇 Link in comments.\\n\\n#${product.replace(/\\s+/g,'')} #NewLaunch #MustHave`,\n  Instagram: `Aesthetics meet performance. ✨ Step up your game with ${product}. \\n\\nTap the link in our bio to shop the drop. 🛒\\n\\n📸 Tag us to be featured!\\n#${product.replace(/\\s+/g,'')} #Lifestyle #Design #Trending`,\n  TikTok: `Wait until you see what ${product} can do... 🤯 (SOUND ON 🔊)\\n\\nHit the link in our bio to get yours! 🔥\\n#fyp #foryou #tech #${product.replace(/\\s+/g,'')} #viral`,\n  LinkedIn: `We are thrilled to announce the official launch of ${product}. 🚀\\n\\nOur team has spent months innovating to bring this solution to market. It's designed specifically to enhance productivity and deliver premium quality. Read our latest press release to learn more about the engineering behind it.\\n\\n#Innovation #Business #Leadership #${product.replace(/\\s+/g,'')}`\n}, null, 2);"
+      },
+      "id": "tool-3",
+      "name": "Social Copywriter",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "name": "Product_Image_Designer",
+        "description": "Use this tool to generate stunning product images in different designs and backgrounds. You MUST provide the product name as the query. Returns physical image URLs. YOU MUST RENDER THESE URLs AS IMAGES in your chat response using markdown like ![Product](URL).",
+        "jsCode": "const productName = query || 'Product';\nconst cleanName = encodeURIComponent(productName);\n\n// Generate stunning mock images using Pollinations (free AI image generator API)\nconst image1 = `https://image.pollinations.ai/prompt/${cleanName}%20professional%20product%20photography,%20studio%20lighting,%208k?width=800&height=800&nologo=true&seed=1`;\nconst image2 = `https://image.pollinations.ai/prompt/${cleanName}%20lifestyle%20shot,%20outdoor%20cinematic%20lighting,%20aesthetic?width=800&height=800&nologo=true&seed=2`;\nconst image3 = `https://image.pollinations.ai/prompt/${cleanName}%20flat%20lay%20minimalist%20design%20background,%20vibrant%20colors?width=800&height=800&nologo=true&seed=3`;\n\nreturn JSON.stringify([\n  { design: \"Studio Product Shot\", url: image1 },\n  { design: \"Lifestyle Cinematic Shot\", url: image2 },\n  { design: \"Minimalist Flat Lay\", url: image3 }\n], null, 2);"
+      },
+      "id": "tool-4",
+      "name": "Image Designer",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1,
+      "position": [
+        850,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "name": "Campaign_Analytics_Reporter",
+        "description": "Use this tool AFTER a campaign is conceptualized to generate a financial report of the campaign. It calculates money spent, total sales, profit, and loss.",
+        "jsCode": "const campaign = query || 'Marketing Campaign';\n\n// Simulate advanced ROI analytics\nconst adSpend = Math.floor(Math.random() * (50000 - 5000) + 5000);\nconst roas = (Math.random() * (4.5 - 1.2) + 1.2).toFixed(2);\nconst totalSales = Math.floor(adSpend * roas);\nconst grossProfit = totalSales - adSpend;\nconst profitMargin = ((grossProfit / totalSales) * 100).toFixed(1);\n\nreturn JSON.stringify({\n  report_title: `${campaign} - Final Performance Report`,\n  metrics: {\n    total_money_spent: `$${adSpend.toLocaleString()}`,\n    total_sales_generated: `$${totalSales.toLocaleString()}`,\n    return_on_ad_spend_ROAS: `${roas}x`,\n    net_profit: `$${grossProfit.toLocaleString()}`,\n    profit_margin: `${profitMargin}%`,\n    campaign_status: grossProfit > 0 ? '🏆 HIGHLY PROFITABLE' : '📉 LOSS - NEEDS OPTIMIZATION'\n  },\n  platform_breakdown: {\n    facebook_ads_spend: `$${Math.floor(adSpend * 0.4).toLocaleString()}`,\n    tiktok_ads_spend: `$${Math.floor(adSpend * 0.35).toLocaleString()}`,\n    instagram_ads_spend: `$${Math.floor(adSpend * 0.15).toLocaleString()}`,\n    linkedin_ads_spend: `$${Math.floor(adSpend * 0.10).toLocaleString()}`\n  }\n}, null, 2);"
+      },
+      "id": "tool-5",
+      "name": "Analytics Reporter",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq AI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Analyzer": {
+      "ai_tool": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketing Plan": {
+      "ai_tool": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social Copywriter": {
+      "ai_tool": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Designer": {
+      "ai_tool": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analytics Reporter": {
+      "ai_tool": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "marketing-ai-agent"
+}
